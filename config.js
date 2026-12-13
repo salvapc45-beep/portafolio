@@ -9,3 +9,4 @@ window.FB_CONFIG={
 };
 window.ADMIN_UID="";
 window.AI_MODEL="gemini-4-hydrogen";
+window.RECAPTCHA_SITE="6Le12kYuAAAAAKUbzNaO4lMtw4z1oa33hCzf7SBa";
