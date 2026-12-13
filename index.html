@@ -733,7 +733,7 @@ function ringLayout(){const W=stage.clientWidth,H=stage.clientHeight;if(!W)retur
 function playFront(i){clearInterval(ft);cards3.forEach((c,j)=>{const tx=c.querySelector('.tx');if(tx)tx.textContent=WORKS[j].w});const tx=cards3[i].querySelector('.tx');if(!tx||reduce)return;const w=WORKS[i],ws=w.w.split(' ');let k=0;tx.textContent='';ft=setInterval(()=>{if(k>=ws.length){k=0;tx.textContent='';return}const e=document.createElement('i');e.textContent=ws[k];if(ws[k]===w.k)e.className='k';tx.append(e);k++},340)}
 function ringStep(){
   if(!cw3)ringLayout();if(!cw3)return;
-  if(!d3&&!reduce){ry+=vry;vry+=(.16-vry)*.03}
+  if(!d3&&!reduce){const slow=front>=0&&cards3[front].querySelector('video');ry+=vry;vry+=((slow?.035:.16)-vry)*.03}
   tt+=.016;const n=cards3.length;let best=-2,bi=0;
   cards3.forEach((c,i)=>{const a=i*360/n+ry;const rad=a*Math.PI/180;const f=Math.cos(rad);if(f>best){best=f;bi=i}
     const fy=reduce?0:Math.sin(tt*.9+i*1.7)*cw3*.1;const tz=reduce?0:Math.sin(tt*.6+i)*3;
