@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="isotipo/isotipo-salvador.png">
+<title>Panel · Salvador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#000;--mut:#4a4a4a;--soft:#f3f3f3;--line:#d8d8d8;--r:#e3002b;--g:#00a651;--b:#0046ad;--y:#ffcd00;--wa:#00793c;--ease:cubic-bezier(.2,.9,.3,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+h1,h2,h3{margin:0;font-weight:800;font-stretch:118%;line-height:1.1}
+a{color:inherit;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+::selection{background:var(--y);color:#000}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;font-weight:700;font-stretch:112%;font-size:15px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.red{background:var(--r);border-color:var(--r);color:#fff}
+.btn.blk{background:var(--ink);color:#fff}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.btn.ai{border-color:var(--b);color:var(--b)}
+.btn:disabled{opacity:.5;cursor:default}
+input.t,select.t,textarea.t{width:100%;padding:10px 12px;border:2px solid var(--ink);background:#fff;border-radius:0;font-size:16px}
+textarea.t{min-height:84px;resize:vertical;line-height:1.45}
+label.f{display:grid;gap:5px;font-weight:600;font-size:14px}
+label.f small{font-weight:400;color:var(--mut)}
+.muted{color:var(--mut)}
+.lam{height:10px;background:repeating-linear-gradient(90deg,var(--r) 0 5px,#fff 5px 7px,var(--y) 7px 12px,#fff 12px 14px,var(--b) 14px 19px,#fff 19px 21px,var(--g) 21px 26px,#fff 26px 28px)}
+.iso{width:36px;height:36px;flex:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{min-height:100vh;display:grid;grid-template-rows:auto 1fr}
+#login .box{width:min(420px,100% - 44px);margin:auto;padding:40px 0}
+#login h1{font-size:32px;margin:18px 0 6px}
+#login form{display:grid;gap:14px;margin-top:24px}
+#login .err{color:var(--r);font-weight:600;min-height:1.5em}
+</style>
+<div id="login">
+  <div class="lam"></div>
+  <div class="box">
+    <svg class="iso" viewBox="0 0 100 100" aria-hidden="true" style="width:56px;height:56px"></svg>
+    <h1>Panel de Salvador</h1>
+    <p class="muted" id="loginNote">Entra con tu correo y contraseña de administrador.</p>
+    <form id="loginForm">
+      <label class="f">Correo<input class="t" type="email" id="lEmail" autocomplete="username" required></label>
+      <label class="f">Contraseña<input class="t" type="password" id="lPass" autocomplete="current-password" required></label>
+      <button class="btn red" type="submit" id="lBtn">Entrar</button>
+      <p class="err" id="lErr" role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<style>
+#app{min-height:100vh;display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto 1fr}
+.bar{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 22px;height:62px;border-bottom:2px solid var(--ink);position:sticky;top:0;background:#fff;z-index:20}
+.bar b{font-stretch:125%;font-size:17px}
+.bar .sp{flex:1}
+.bar .who{font-size:13px;color:var(--mut)}
+@media(max-width:700px){.bar .who{display:none}}
+nav.side{border-right:2px solid var(--ink);padding:18px 0;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+nav.side button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 22px;border:0;background:none;cursor:pointer;font-weight:700;font-stretch:112%;font-size:15px;text-align:left;border-left:5px solid transparent}
+nav.side button:hover{background:var(--soft)}
+nav.side button[aria-current]{border-left-color:var(--r);background:var(--soft)}
+.badge{min-width:24px;height:24px;padding:0 6px;display:inline-grid;place-items:center;background:var(--r);color:#fff;font-size:12px;font-weight:800}
+.badge:empty{display:none}
+main{padding:28px clamp(18px,3vw,40px) 120px;min-width:0}
+@media(max-width:860px){#app{grid-template-columns:minmax(0,1fr)}nav.side{position:sticky;top:62px;height:auto;display:flex;overflow-x:auto;border-right:0;border-bottom:2px solid var(--ink);padding:0;background:#fff;z-index:15}nav.side button{width:auto;white-space:nowrap;border-left:0;border-bottom:4px solid transparent;padding:12px 14px}nav.side button[aria-current]{border-bottom-color:var(--r)}}
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.ph h1{font-size:clamp(26px,3vw,36px)}
+.seg{display:inline-flex;border:2px solid var(--ink)}
+.seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:700;font-size:14px}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+</style>
+<div id="app" hidden>
+  <div class="bar">
+    <svg class="iso" viewBox="0 0 100 100" aria-hidden="true"></svg><b>Panel</b>
+    <span class="sp"></span>
+    <span class="who" id="who"></span>
+    <a class="btn sm" href="./?fresh=1" target="_blank" rel="noopener">Ver mi web</a>
+    <button class="btn sm" id="logout">Salir</button>
+  </div>
+  <nav class="side" aria-label="Panel">
+    <button data-tab="resumen" aria-current="page">Resumen</button>
+    <button data-tab="cotizaciones">Cotizaciones <span class="badge" id="bQ"></span></button>
+    <button data-tab="mensajes">Mensajes <span class="badge" id="bM"></span></button>
+    <button data-tab="editar">Editar web</button>
+    <button data-tab="ia">Asistente IA</button>
+    <button data-tab="ajustes">Ajustes</button>
+  </nav>
+  <main>
+
+<!-- RESUMEN -->
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--ink);margin-bottom:26px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:16px 18px;border-right:2px solid var(--ink)}
+.kpi:last-child{border-right:0}
+@media(max-width:760px){.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:2px solid var(--ink)}}
+.kpi span{font-size:14px;color:var(--mut);display:block}
+.kpi b{font-size:clamp(30px,3.4vw,44px);font-weight:900;font-stretch:125%;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi i{display:block;height:6px;margin-top:10px;background:var(--c)}
+.chart{border:2px solid var(--ink);padding:18px;margin-bottom:26px}
+.chart h2,.card h2{font-size:18px;margin-bottom:14px}
+.cols{display:flex;align-items:flex-end;gap:3px;height:170px;border-bottom:2px solid var(--ink)}
+.cols div{flex:1;background:var(--b);position:relative;min-height:2px;transition:height .6s var(--ease)}
+.cols div:hover{background:var(--r)}
+.cols div span{position:absolute;bottom:100%;left:50%;translate:-50% -4px;font-size:11px;font-weight:700;opacity:0;white-space:nowrap;background:#fff;padding:1px 4px;border:1px solid var(--ink)}
+.cols div:hover span{opacity:1}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:26px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{border:2px solid var(--ink);padding:18px}
+.hb{display:grid;gap:8px}
+.hb div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}
+.hb div i{grid-column:1/-1;height:8px;background:var(--soft);position:relative}
+.hb div i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--c,var(--ink))}
+.hb b{font-variant-numeric:tabular-nums}
+.empty{color:var(--mut);font-size:14px;padding:6px 0}
+.feed{display:grid;gap:0;max-height:420px;overflow:auto}
+.feed div{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
+.feed em{font-style:normal;font-size:12px;font-weight:700;padding:2px 6px;background:var(--soft);justify-self:start}
+.feed small{color:var(--mut);white-space:nowrap}
+.aibox{border:2px solid var(--b);padding:16px;margin-bottom:26px;white-space:pre-wrap;font-size:15px}
+</style>
+<section data-panel="resumen">
+  <div class="ph"><h1>Resumen</h1><div style="display:flex;gap:10px;flex-wrap:wrap"><div class="seg" id="period"><button data-d="1">Hoy</button><button data-d="7" aria-pressed="true">7 días</button><button data-d="30">30 días</button></div><button class="btn sm ai" id="aiStats">Analizar con IA</button></div></div>
+  <div class="aibox" id="aiStatsOut" hidden></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="chart"><h2>Visitas por día</h2><div class="cols" id="cols"></div><div class="axis" id="axis"></div></div>
+  <div class="grid2">
+    <div class="card"><h2>Secciones más vistas</h2><div class="hb" id="hbViews"></div></div>
+    <div class="card"><h2>Trabajos y reels más tocados</h2><div class="hb" id="hbWorks"></div></div>
+    <div class="card"><h2>De dónde llegan</h2><div class="hb" id="hbRef"></div></div>
+    <div class="card"><h2>Botones que más tocan</h2><div class="hb" id="hbClicks"></div></div>
+    <div class="card"><h2>Dispositivo</h2><div class="hb" id="hbDev"></div></div>
+    <div class="card"><h2>Planes que interesan</h2><div class="hb" id="hbPlans"></div></div>
+  </div>
+  <div class="card"><h2>Actividad reciente</h2><div class="feed" id="feed"></div></div>
+  <p class="muted" style="font-size:13px;margin-top:12px">Las visitas son anónimas: cada visita es una sesión del navegador. No se guardan nombres ni direcciones de quien solo mira.</p>
+</section>
+
+<!-- COTIZACIONES / MENSAJES -->
+<style>
+.leads{display:grid;gap:14px}
+.lead{border:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;padding:16px 18px;position:relative}
+.lead.nuevo{border-color:var(--r)}
+.lead h3{font-size:19px}
+.lead .meta{font-size:13px;color:var(--mut)}
+.lead .body{grid-column:1/-1;font-size:15px}
+.lead .body p{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:12px;font-weight:700;padding:3px 8px;border:1.5px solid var(--ink)}
+.lead .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lead textarea{grid-column:1/-1}
+.st{font-size:13px;font-weight:700;padding:3px 8px;align-self:start}
+.st.nuevo{background:var(--r);color:#fff}.st.contactado{background:var(--y)}.st.cerrado{background:var(--soft)}
+</style>
+<section data-panel="cotizaciones" hidden>
+  <div class="ph"><h1>Cotizaciones</h1><div class="seg" id="fq"><button data-f="nuevo" aria-pressed="true">Nuevas</button><button data-f="contactado">Contactadas</button><button data-f="cerrado">Cerradas</button><button data-f="">Todas</button></div></div>
+  <div class="leads" id="listQ"></div>
+</section>
+<section data-panel="mensajes" hidden>
+  <div class="ph"><h1>Mensajes</h1><div class="seg" id="fm"><button data-f="nuevo" aria-pressed="true">Nuevos</button><button data-f="contactado">Respondidos</button><button data-f="cerrado">Archivados</button><button data-f="">Todos</button></div></div>
+  <div class="leads" id="listM"></div>
+</section>
+
+<!-- EDITAR -->
+<style>
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+.subtabs button{border:2px solid var(--ink);background:#fff;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer}
+.subtabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.grp{margin-bottom:30px}
+.grp>h2{font-size:20px;padding-bottom:8px;border-bottom:2px solid var(--ink);margin-bottom:14px}
+.tx{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tx .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tx .top small{color:var(--mut);font-size:12px}
+.tx .top .row{display:flex;gap:6px}
+.tx.changed textarea{border-color:var(--b)}
+.item{border:2px solid var(--ink);padding:16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.item{grid-template-columns:minmax(0,1fr)}}
+.item .full{grid-column:1/-1}
+.item .ih{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.item .ih b{font-size:17px;font-stretch:118%;display:flex;align-items:center;gap:8px}
+.item .ih b i{width:14px;height:14px;background:var(--c,#000)}
+.item .ih div{display:flex;gap:6px}
+.colors{display:flex;gap:6px}
+.colors label{position:relative}
+.colors input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.colors span{display:block;width:40px;height:40px;border:2px solid var(--ink);background:var(--c)}
+.colors input:checked+span{outline:3px solid var(--ink);outline-offset:2px}
+.colors input:focus-visible+span{outline:3px solid var(--b);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:#000}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px clamp(18px,3vw,40px);background:#fff;border-top:3px solid var(--r);transform:translateY(110%);transition:transform .35s var(--ease)}
+.savebar.on{transform:none}
+.savebar span{flex:1;font-weight:700}
+.hint{font-size:14px;color:var(--mut);margin:-8px 0 18px;max-width:60em}
+</style>
+<section data-panel="editar" hidden>
+  <div class="ph"><h1>Editar web</h1><a class="btn sm" href="./?fresh=1" target="_blank" rel="noopener">Ver cómo queda</a></div>
+  <div class="subtabs" id="subtabs"></div>
+  <div id="editArea"></div>
+</section>
+<div class="savebar" id="savebar"><span id="saveMsg">Tienes cambios sin publicar</span><button class="btn sm" id="discard">Descartar</button><button class="btn red" id="save">Guardar y publicar</button></div>
+
+<!-- IA -->
+<style>
+.chat{border:2px solid var(--ink);display:grid;grid-template-rows:minmax(0,1fr) auto;height:min(68vh,640px)}
+.msgs{overflow:auto;padding:18px;display:grid;gap:12px;align-content:start}
+.m{max-width:82%;padding:10px 14px;white-space:pre-wrap;font-size:15px;line-height:1.5}
+.m.u{justify-self:end;background:var(--ink);color:#fff}
+.m.a{justify-self:start;background:var(--soft);border-left:5px solid var(--b)}
+.m.a.err{border-left-color:var(--r)}
+.m .cp{display:block;margin-top:8px}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px;border-top:2px solid var(--ink)}
+.ask textarea{min-height:52px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+</style>
+<section data-panel="ia" hidden>
+  <div class="ph"><h1>Asistente IA</h1><button class="btn sm" id="aiReset">Nueva conversación</button></div>
+  <p class="hint">Conoce tu web, tus planes, tus trabajos y tus estadísticas. Pídele guiones, ideas de reels, textos para tu web o respuestas para clientes.</p>
+  <div class="quick" id="quick"></div>
+  <div class="chat"><div class="msgs" id="msgs" aria-live="polite"></div>
+    <form class="ask" id="askForm"><textarea class="t" id="askIn" placeholder="Escribe lo que necesitas…" aria-label="Mensaje para la IA"></textarea><button class="btn red" type="submit" id="askBtn">Enviar</button></form></div>
+</section>
+
+<!-- AJUSTES -->
+<section data-panel="ajustes" hidden>
+  <div class="ph"><h1>Ajustes</h1></div>
+  <div class="grid2">
+    <div class="card" style="display:grid;gap:14px;align-content:start"><h2>Estadísticas</h2>
+      <label class="chk"><input type="checkbox" id="noTrack"> No contar mis propias visitas en este navegador</label>
+      <p class="muted" style="margin:0;font-size:14px">Actívalo en tu teléfono y en tu computadora para que tus visitas no se mezclen con las de tus clientes.</p>
+      <button class="btn sm" id="purge" style="justify-self:start">Borrar visitas de hace más de 90 días</button><span class="muted" id="purgeMsg" style="font-size:14px"></span></div>
+    <div class="card" style="display:grid;gap:14px;align-content:start"><h2>Inteligencia artificial</h2>
+      <label class="f">Modelo de Gemini<input class="t" id="aiModel"><small>Si Google cambia de modelo, escribe aquí el nombre nuevo.</small></label>
+      <button class="btn sm" id="aiModelSave" style="justify-self:start">Guardar modelo</button></div>
+    <div class="card" style="display:grid;gap:14px;align-content:start"><h2>Copia de seguridad</h2>
+      <p class="muted" style="margin:0;font-size:14px">Copia todo el contenido de tu web en texto para guardarlo o restaurarlo.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="exp">Copiar contenido</button><button class="btn sm" id="imp">Restaurar desde texto</button></div>
+      <textarea class="t" id="impTxt" placeholder="Pega aquí el contenido copiado" hidden></textarea><span class="muted" id="expMsg" style="font-size:14px"></span></div>
+  </div>
+</section>
+
+  </main>
+</div>
+
+<div id="boot" style="position:fixed;inset:0;display:grid;place-items:center;background:#fff;z-index:50"><span class="muted">Cargando panel…</span></div>
+
+<script src="config.js"></script>
+<script type="module">
+const V='13.4.0';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C={r:'#e3002b',g:'#00a651',b:'#0046ad',y:'#ffcd00'};const PAL=[C.r,C.y,C.b,C.g];
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* isotipo */
+{const cr=Array.from({length:20},(_,i)=>`<rect x="${i*5}" width="4.2" height="100" fill="${PAL[i%4]}"/>`).join(''),ln=Array.from({length:17},(_,i)=>`<rect x="${i*6}" width="1.6" height="100"/>`).join('');
+$$('.iso').forEach((s,i)=>s.innerHTML=`<defs><mask id="m${i}"><path d="M71 30C67 21 59 17 50 17 38 17 30 24 30 33c0 11 12 14 20 17 10 3 21 6 21 17 0 10-9 16-21 16-10 0-18-4-22-12" fill="none" stroke="#fff" stroke-width="17"/></mask></defs><rect width="100" height="100"/><g fill="#fff" opacity=".38">${ln}</g><rect width="100" height="100" mask="url(#m${i})"/><g mask="url(#m${i})">${cr}</g>`)}
+
+if(!window.FB_CONFIG){$('#boot').innerHTML='<p style="max-width:30em;padding:20px">Falta la configuración de Firebase (config.js). El panel funciona cuando la web está publicada.</p>';throw new Error('sin config')}
+const [{initializeApp},A,F]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
+const app=initializeApp(FB_CONFIG);const auth=A.getAuth(app);const db=F.getFirestore(app);
+const {doc,getDoc,setDoc,collection,query,where,orderBy,limit,getDocs,updateDoc,deleteDoc,Timestamp,serverTimestamp,writeBatch}=F;
+
+/* ===== Login ===== */
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#lErr').textContent='';$('#lBtn').disabled=true;
+  try{await A.signInWithEmailAndPassword(auth,$('#lEmail').value.trim(),$('#lPass').value)}catch(err){$('#lErr').textContent=/invalid|wrong|user-not-found|credential/.test(err.code||'')?'Correo o contraseña incorrectos.':/too-many/.test(err.code||'')?'Demasiados intentos. Espera unos minutos.':'No se pudo entrar. Revisa tu conexión.'}
+  $('#lBtn').disabled=false});
+$('#logout').addEventListener('click',()=>A.signOut(auth));
+let started=false;
+A.onAuthStateChanged(auth,async u=>{$('#boot').remove?.();
+  if(!u){$('#login').hidden=false;$('#app').hidden=true;return}
+  if(window.ADMIN_UID&&u.uid!==ADMIN_UID){$('#lErr').textContent='Esta cuenta no tiene permiso de administrador.';await A.signOut(auth);return}
+  $('#login').hidden=true;$('#app').hidden=false;$('#who').textContent=u.email;
+  try{localStorage.setItem('noTrack','1')}catch{}
+  $('#noTrack').checked=true;
+  if(!started){started=true;start()}
+});
+
+/* ===== Navegación ===== */
+const tabs=$$('nav.side button');
+function openTab(id){tabs.forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===id));$$('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==id);scrollTo(0,0);if(id==='ia')$('#askIn').focus()}
+tabs.forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.tab)));
+
+/* ===== Datos ===== */
+let DEF=null,SEL=[],TEXTS=[],saved={},draft={},events=[],leadsQ=[],leadsM=[];
+async function loadSite(){
+  const html=await (await fetch('./index.html',{cache:'no-store'})).text();
+  const d=new DOMParser().parseFromString(html,'text/html');
+  DEF=JSON.parse(d.getElementById('def').textContent);SEL=DEF._sel;
+  const roots=[...d.querySelectorAll('.view')].map(v=>[v.id.slice(2),v.dataset.name,v]);const m=d.getElementById('menu');if(m)roots.push(['menu','Menú',m]);
+  TEXTS=[];roots.forEach(([vid,name,root])=>SEL.forEach((s,si)=>root.querySelectorAll(s).forEach((el,i)=>TEXTS.push({k:`${vid}|${si}|${i}`,view:vid,vname:name,def:el.textContent.trim().replace(/\s+/g,' '),long:el.tagName==='P'}))));
+  const snap=await getDoc(doc(db,'sitio','contenido'));
+  saved=snap.exists()?snap.data():{};delete saved.actualizado;
+  draft=clone(full(saved));
+}
+const full=r=>Object.assign(clone(DEF),clone(r||{}),{contacto:Object.assign({},DEF.contacto,(r||{}).contacto||{}),textos:Object.assign({},(r||{}).textos||{})});
+async function loadEvents(){
+  const since=Timestamp.fromDate(new Date(Date.now()-31*864e5));
+  const q=query(collection(db,'eventos'),where('ts','>=',since),orderBy('ts','desc'),limit(6000));
+  events=(await getDocs(q)).docs.map(d=>{const x=d.data();return {...x,id:d.id,date:x.ts?.toDate?.()||new Date()}});
+}
+async function loadLeads(){
+  const g=async c=>(await getDocs(query(collection(db,c),orderBy('ts','desc'),limit(300)))).docs.map(d=>{const x=d.data();return {...x,id:d.id,col:c,date:x.ts?.toDate?.()||new Date()}});
+  [leadsQ,leadsM]=await Promise.all([g('cotizaciones'),g('mensajes')]);
+  $('#bQ').textContent=leadsQ.filter(x=>x.estado==='nuevo').length||'';$('#bM').textContent=leadsM.filter(x=>x.estado==='nuevo').length||'';
+}
+async function start(){
+  try{await Promise.all([loadSite(),loadEvents(),loadLeads()])}catch(e){console.error(e);alert('No se pudieron cargar los datos: '+(e.message||e))}
+  renderStats();renderLeads('Q');renderLeads('M');renderEdit();initAI();
+}
+
+/* ===== Resumen ===== */
+let days=7;
+$('#period').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;days=+b.dataset.d;$$('#period button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderStats()});
+const ago=d=>{const s=(Date.now()-d)/1e3;if(s<60)return 'ahora';if(s<3600)return Math.floor(s/60)+' min';if(s<86400)return Math.floor(s/3600)+' h';return Math.floor(s/86400)+' d'};
+const VN={inicio:'Inicio',reels:'Reels',planes:'Planes de edición',sistemas:'Sistemas',arma:'Arma tu sistema','sobre-mi':'Sobre mí',contacto:'Contacto'};
+const TN={visita:'Visita',vista:'Sección',click:'Botón',trabajo:'Trabajo',reel:'Reel',plan:'Plan',cotizacion:'Cotización',mensaje:'Mensaje'};
+function inRange(){const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-(days-1));return events.filter(e=>e.date>=start)}
+function count(arr,key){const m=new Map();arr.forEach(x=>{const k=key(x);if(k)m.set(k,(m.get(k)||0)+1)});return [...m].sort((a,b)=>b[1]-a[1])}
+function hb(el,rows,color,label=x=>x){const max=rows[0]?.[1]||1;el.innerHTML=rows.length?rows.slice(0,8).map(([k,v],i)=>`<div style="--c:${typeof color==='function'?color(i):color}"><span>${esc(label(k))}</span><b>${v}</b><i style="--w:${v/max*100}%"></i></div>`).join(''):'<p class="empty">Todavía no hay datos en este período.</p>'}
+function stats(){const ev=inRange();const ses=new Set(ev.filter(e=>e.t==='visita').map(e=>e.sid));
+  return {ev,visitas:ses.size,vistas:ev.filter(e=>e.t==='vista').length,cot:ev.filter(e=>e.t==='cotizacion').length,msg:ev.filter(e=>e.t==='mensaje').length,
+    secciones:count(ev.filter(e=>e.t==='vista'),e=>e.v),trabajos:count(ev.filter(e=>e.t==='trabajo'||e.t==='reel'),e=>e.v),ref:count(ev.filter(e=>e.t==='visita'),e=>e.ref),clicks:count(ev.filter(e=>e.t==='click'),e=>e.v),dev:count(ev.filter(e=>e.t==='visita'),e=>e.d),planes:count(ev.filter(e=>e.t==='plan'),e=>e.v)}}
+function renderStats(){
+  const s=stats();
+  $('#kpis').innerHTML=[['Visitas',s.visitas,C.b],['Secciones vistas',s.vistas,C.y],['Cotizaciones',s.cot,C.r],['Mensajes',s.msg,C.g]].map(k=>`<div class="kpi" style="--c:${k[2]}"><span>${k[0]}</span><b>${k[1]}</b><i></i></div>`).join('');
+  const n=Math.max(days,7),cols=[];for(let i=n-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const e=new Date(d);e.setDate(e.getDate()+1);cols.push([d,new Set(events.filter(x=>x.t==='visita'&&x.date>=d&&x.date<e).map(x=>x.sid)).size])}
+  const mx=Math.max(1,...cols.map(c=>c[1]));const fmt=d=>d.toLocaleDateString('es-VE',{day:'numeric',month:'short'});
+  $('#cols').innerHTML=cols.map(([d,v])=>`<div style="height:${v/mx*100}%"><span>${fmt(d)}: ${v}</span></div>`).join('');
+  $('#axis').innerHTML=`<span>${fmt(cols[0][0])}</span><span>Hoy</span>`;
+  hb($('#hbViews'),s.secciones,i=>PAL[i%4],k=>VN[k]||k);hb($('#hbWorks'),s.trabajos,C.r);hb($('#hbRef'),s.ref,C.b,k=>k==='directo'?'Directo o WhatsApp':k);hb($('#hbClicks'),s.clicks,C.g);hb($('#hbDev'),s.dev,i=>i?C.y:C.b,k=>k==='movil'?'Teléfono':'Computadora');hb($('#hbPlans'),s.planes,C.y);
+  $('#feed').innerHTML=s.ev.slice(0,40).map(e=>`<div><em>${TN[e.t]||esc(e.t)}</em><span>${esc(e.t==='vista'?(VN[e.v]||e.v):e.v||'')} <span class="muted">· ${e.d==='movil'?'teléfono':'computadora'}</span></span><small>${ago(e.date)}</small></div>`).join('')||'<p class="empty">Todavía no hay actividad.</p>';
+}
+
+/* ===== Cotizaciones y mensajes ===== */
+const filt={Q:'nuevo',M:'nuevo'};
+$('#fq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt.Q=b.dataset.f;$$('#fq button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLeads('Q')});
+$('#fm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt.M=b.dataset.f;$$('#fm button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLeads('M')});
+function contactLink(c){c=String(c||'').trim();const dg=c.replace(/\D/g,'');if(dg.length>=10){let n=dg;if(n.startsWith('0'))n='58'+n.slice(1);return `<a href="https://wa.me/${n}" target="_blank" rel="noopener">${esc(c)}</a>`}const ig=c.match(/@?([A-Za-z0-9._]{2,30})$/);if(ig&&c.includes('@')&&!c.includes('.')||c.startsWith('@'))return `<a href="https://instagram.com/${ig[1]}" target="_blank" rel="noopener">${esc(c)}</a>`;return esc(c)}
+const EST={nuevo:'Nuevo',contactado:'Contactado',cerrado:'Cerrado'};
+function renderLeads(w){
+  const arr=(w==='Q'?leadsQ:leadsM).filter(x=>!filt[w]||x.estado===filt[w]);
+  $(w==='Q'?'#listQ':'#listM').innerHTML=arr.length?arr.map(x=>`<article class="lead ${x.estado}" data-id="${x.id}" data-w="${w}">
+    <div><h3>${esc(x.nombre||'Sin nombre')}${x.negocio?` · ${esc(x.negocio)}`:''}</h3><div class="meta">${x.date.toLocaleString('es-VE',{dateStyle:'medium',timeStyle:'short'})} · ${contactLink(x.contacto)}</div></div>
+    <span class="st ${x.estado}">${EST[x.estado]||x.estado}</span>
+    <div class="body">${w==='Q'?`<p><b>Tipo:</b> ${esc(x.tipo||'')}</p><div class="chips">${(x.modulos||[]).map(m=>`<span>${esc(m)}</span>`).join('')}</div>`:`<p><b>Necesita:</b> ${esc(x.necesita||'')}</p><p>${esc(x.mensaje||'')}</p>`}</div>
+    <div class="acts"><select class="t est" style="width:auto" aria-label="Estado">${Object.entries(EST).map(([k,v])=>`<option value="${k}"${k===x.estado?' selected':''}>${v}</option>`).join('')}</select><button class="btn sm ai draftAi">Redactar respuesta con IA</button><button class="btn sm del">Borrar</button></div>
+    <textarea class="t reply" hidden></textarea></article>`).join(''):'<p class="empty">No hay nada aquí por ahora.</p>';
+}
+['#listQ','#listM'].forEach(sel=>{
+  $(sel).addEventListener('change',async e=>{if(!e.target.matches('.est'))return;const a=e.target.closest('.lead'),arr=a.dataset.w==='Q'?leadsQ:leadsM,x=arr.find(y=>y.id===a.dataset.id);
+    try{await updateDoc(doc(db,x.col,x.id),{estado:e.target.value});x.estado=e.target.value;renderLeads(a.dataset.w);$('#bQ').textContent=leadsQ.filter(x=>x.estado==='nuevo').length||'';$('#bM').textContent=leadsM.filter(x=>x.estado==='nuevo').length||''}catch{alert('No se pudo cambiar el estado.')}});
+  $(sel).addEventListener('click',async e=>{const a=e.target.closest('.lead');if(!a)return;const arr=a.dataset.w==='Q'?leadsQ:leadsM,x=arr.find(y=>y.id===a.dataset.id);
+    if(e.target.matches('.del')){if(!confirm('¿Borrar para siempre?'))return;try{await deleteDoc(doc(db,x.col,x.id));arr.splice(arr.indexOf(x),1);renderLeads(a.dataset.w)}catch{alert('No se pudo borrar.')}}
+    if(e.target.matches('.draftAi')){const ta=a.querySelector('.reply');ta.hidden=false;ta.value='Escribiendo…';e.target.disabled=true;
+      const p=x.col==='cotizaciones'?`Escribe un mensaje corto de WhatsApp para responder a ${x.nombre||'este cliente'}${x.negocio?` de ${x.negocio}`:''}, que pidió cotizar un sistema tipo ${x.tipo} con estos módulos: ${(x.modulos||[]).join(', ')}. Agradece, haz 2 preguntas clave para cotizar bien y propone una llamada corta. No inventes precios.`:`Escribe un mensaje corto de WhatsApp para responder a ${x.nombre||'esta persona'}, que necesita ${x.necesita} y escribió: "${x.mensaje}". Agradece, responde con una propuesta concreta y una pregunta para avanzar. No inventes precios.`;
+      try{ta.value=await askOnce(p)}catch(err){ta.value=aiErr(err)}e.target.disabled=false}
+  });
+});
+
+/* ===== Editor ===== */
+const SUB=[['textos','Textos'],['trabajos','Trabajos y reels'],['planes','Planes'],['sistemas','Sistemas'],['sobre','Sobre mí'],['pasos','Pasos'],['contacto','Contacto y redes'],['secciones','Secciones visibles']];
+let sub='textos';
+$('#subtabs').innerHTML=SUB.map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===sub}">${n}</button>`).join('');
+$('#subtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sub=b.dataset.s;$$('#subtabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderEdit()});
+const dirty=()=>JSON.stringify(stripDef(draft))!==JSON.stringify(stripDef(full(saved)));
+const stripDef=o=>{const c=clone(o);delete c._sel;return c};
+function mark(){$('#savebar').classList.toggle('on',dirty())}
+const colorPick=(name,val)=>`<div class="colors">${PAL.map(c=>`<label><input type="radio" name="${name}" value="${c}"${c===val?' checked':''}><span style="--c:${c}"></span></label>`).join('')}</div>`;
+function listEditor(key,fields,blank,title){
+  const arr=draft[key]=draft[key]||[];
+  return arr.map((it,i)=>`<div class="item" data-key="${key}" data-i="${i}" style="--c:${it.c||'#000'}"><div class="ih"><b><i></i>${esc(title(it,i))}</b><div><button class="btn sm" data-act="up"${i?'':' disabled'} aria-label="Subir">Subir</button><button class="btn sm" data-act="down"${i<arr.length-1?'':' disabled'} aria-label="Bajar">Bajar</button><button class="btn sm" data-act="del">Quitar</button></div></div>
+    ${fields.map(f=>{const v=it[f.k];const full=f.full?' full':'';
+      if(f.type==='color')return `<div class="f${full}"><span style="font-weight:600;font-size:14px">${f.l}</span>${colorPick(`${key}${i}${f.k}`,v)}</div>`;
+      if(f.type==='bool')return `<label class="chk${full}"><input type="checkbox" data-f="${f.k}"${v?' checked':''}> ${f.l}</label>`;
+      if(f.type==='lines')return `<label class="f${full}">${f.l}<small>Uno por línea</small><textarea class="t" data-f="${f.k}" data-lines>${esc((v||[]).join('\n'))}</textarea></label>`;
+      if(f.type==='area')return `<label class="f${full}">${f.l}<textarea class="t" data-f="${f.k}">${esc(v||'')}</textarea></label>`;
+      return `<label class="f${full}">${f.l}${f.h?`<small>${f.h}</small>`:''}<input class="t" data-f="${f.k}" value="${esc(v||'')}"${f.ph?` placeholder="${f.ph}"`:''}></label>`}).join('')}</div>`).join('')+`<button class="btn" data-add="${key}">Agregar ${blank._n}</button>`;
+}
+const BLANK={trabajos:{_n:'trabajo',t:'Nuevo trabajo',d:'Reel',cat:'Gastronomía',c:C.r,w:'Tu frase de subtítulo',k:'',video:''},planes:{_n:'plan',n:'Nuevo plan',c:C.b,d:'',i:[],star:false},datos:{_n:'dato',v:'',l:''},pasosVideo:{_n:'paso',t:'',d:''},pasosSistema:{_n:'paso',t:'',d:''}};
+const FIELDS={
+ trabajos:[{k:'t',l:'Cliente o título'},{k:'d',l:'Tipo de trabajo',ph:'Reel, flyer, carrusel…'},{k:'cat',l:'Categoría (filtro en Reels)'},{k:'c',l:'Color',type:'color'},{k:'w',l:'Frase que aparece como subtítulo',full:true},{k:'k',l:'Palabra resaltada en amarillo',h:'Debe ser una palabra exacta de la frase'},{k:'video',l:'Enlace del video MP4 (opcional)',h:'Sube el MP4 a la carpeta videos/ de tu web y escribe videos/nombre.mp4',ph:'videos/romana.mp4'}],
+ planes:[{k:'n',l:'Nombre del plan'},{k:'c',l:'Color',type:'color'},{k:'d',l:'Para quién es',type:'area',full:true},{k:'i',l:'Qué incluye',type:'lines',full:true},{k:'star',l:'Marcar como el más pedido',type:'bool',full:true}],
+ datos:[{k:'v',l:'Dato grande',ph:'4'},{k:'l',l:'Descripción',ph:'cuentas de clientes'}],
+ pasosVideo:[{k:'t',l:'Paso'},{k:'d',l:'Descripción',type:'area'}],pasosSistema:[{k:'t',l:'Paso'},{k:'d',l:'Descripción',type:'area'}]
+};
+function renderEdit(){
+  if(!DEF){$('#editArea').innerHTML='<p class="empty">Cargando…</p>';return}
+  const E=$('#editArea');let h='';
+  if(sub==='textos'){
+    h='<p class="hint">Estos son todos los títulos y párrafos de tu web, agrupados por sección. Cambia el que quieras; si lo dejas vacío vuelve al texto original.</p>';
+    const by={};TEXTS.forEach(t=>(by[t.vname]=by[t.vname]||[]).push(t));
+    h+=Object.entries(by).map(([vn,arr])=>`<div class="grp"><h2>${esc(vn)}</h2>${arr.map(t=>{const v=draft.textos[t.k]??'';return `<div class="tx${v?' changed':''}" data-k="${t.k}"><div class="top"><small>${v?'Editado':'Original'}</small><div class="row"><button class="btn sm ai" data-ai="${t.k}">Mejorar con IA</button>${v?`<button class="btn sm" data-reset="${t.k}">Restaurar</button>`:''}</div></div><textarea class="t" data-tk="${t.k}" rows="${t.long?3:1}" style="min-height:${t.long?'84px':'46px'}" placeholder="${esc(t.def)}">${esc(v||t.def)}</textarea></div>`}).join('')}</div>`).join('');
+  }
+  if(sub==='trabajos')h='<p class="hint">Aparecen girando en el inicio y en la sección Reels. Cuando tengas el video, súbelo a la carpeta videos/ y pon su ruta aquí.</p>'+listEditor('trabajos',FIELDS.trabajos,BLANK.trabajos,it=>it.t+' · '+it.d);
+  if(sub==='planes')h=`<p class="hint">Tus planes de edición. No se muestran precios; el visitante te escribe para cotizar.</p><div class="grp"><label class="f">Nota debajo de los planes<input class="t" data-root="planNota" value="${esc(draft.planNota||'')}"></label></div>`+listEditor('planes',FIELDS.planes,BLANK.planes,it=>it.n);
+  if(sub==='sistemas'){h='<p class="hint">Los cuatro sistemas que se muestran con su demo animada, en este orden: pagos, tienda, menú y gimnasio.</p>'+(draft.sistemas||[]).map((x,i)=>`<div class="item" data-key="sistemas" data-i="${i}"><div class="ih"><b>${esc(['Demo de pagos','Demo de tienda','Demo de menú','Demo de gimnasio'][i])}</b></div>
+    <label class="f">Nombre<input class="t" data-f="t" value="${esc(x.t)}"></label><label class="f">Estado<input class="t" data-f="estado" value="${esc(x.estado)}" placeholder="En uso, En desarrollo…"></label>
+    <label class="f full">Descripción<textarea class="t" data-f="desc">${esc(x.desc)}</textarea></label>
+    <label class="f">Qué resuelve<small>Uno por línea</small><textarea class="t" data-f="resuelve" data-lines>${esc((x.resuelve||[]).join('\n'))}</textarea></label>
+    <label class="f">Qué incluye<small>Uno por línea</small><textarea class="t" data-f="incluye" data-lines>${esc((x.incluye||[]).join('\n'))}</textarea></label>
+    <label class="f full">Enlace al sistema real (opcional)<input class="t" data-f="link" value="${esc(x.link||'')}" placeholder="https://"></label></div>`).join('')}
+  if(sub==='sobre')h=`<div class="grp"><label class="f">Enlace de tu foto<small>Sube la foto a tu web (por ejemplo foto.jpg) y escribe su nombre aquí</small><input class="t" data-root="foto" value="${esc(draft.foto||'')}" placeholder="foto.jpg"></label></div>
+    <div class="grp"><label class="f">Herramientas con las que trabajas<small>Una por línea</small><textarea class="t" data-rootlines="herramientas">${esc((draft.herramientas||[]).join('\n'))}</textarea></label></div>
+    <div class="grp"><h2>Datos destacados</h2>${listEditor('datos',FIELDS.datos,BLANK.datos,it=>it.v||'Dato')}</div><p class="hint">Los párrafos de tu biografía se editan en la pestaña Textos, sección Sobre mí.</p>`;
+  if(sub==='pasos')h=`<div class="grp"><h2>Así nace cada video</h2>${listEditor('pasosVideo',FIELDS.pasosVideo,BLANK.pasosVideo,(it,i)=>`Paso ${i+1}`)}</div><div class="grp"><h2>Cómo construimos un sistema</h2>${listEditor('pasosSistema',FIELDS.pasosSistema,BLANK.pasosSistema,(it,i)=>`Paso ${i+1}`)}</div>`;
+  if(sub==='contacto'){const c=draft.contacto;h=`<p class="hint">Cuando llenes tu WhatsApp, aparecen los botones de WhatsApp en la web. Las cotizaciones y mensajes llegan a este panel igual.</p><div class="item">
+    <label class="f">WhatsApp<small>Con código de país, solo números: 584121234567</small><input class="t" data-c="whatsapp" inputmode="numeric" value="${esc(c.whatsapp)}"></label>
+    <label class="f">Instagram<input class="t" data-c="instagram" value="${esc(c.instagram)}" placeholder="@tuusuario"></label>
+    <label class="f">TikTok<input class="t" data-c="tiktok" value="${esc(c.tiktok)}" placeholder="@tuusuario"></label>
+    <label class="f">Correo<input class="t" data-c="correo" type="email" value="${esc(c.correo)}"></label></div>`}
+  if(sub==='secciones'){const off=new Set(draft.ocultas||[]);h='<p class="hint">Apaga una sección para ocultarla del menú y de la web sin borrar su contenido.</p><div class="item">'+[['reels','Reels'],['planes','Planes de edición'],['sistemas','Sistemas'],['arma','Arma tu sistema'],['sobre-mi','Sobre mí'],['contacto','Contacto']].map(([k,n])=>`<label class="chk"><input type="checkbox" data-sec="${k}"${off.has(k)?'':' checked'}> ${n}</label>`).join('')+'</div>'}
+  E.innerHTML=h;mark();
+}
+const E=$('#editArea');
+E.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.tk){const k=t.dataset.tk,def=TEXTS.find(x=>x.k===k).def,v=t.value.trim();if(!v||v===def)delete draft.textos[k];else draft.textos[k]=t.value}
+  else if(t.dataset.root)draft[t.dataset.root]=t.value.trim();
+  else if(t.dataset.rootlines)draft[t.dataset.rootlines]=t.value.split('\n').map(x=>x.trim()).filter(Boolean);
+  else if(t.dataset.c)draft.contacto[t.dataset.c]=t.dataset.c==='whatsapp'?t.value.replace(/\D/g,''):t.value.trim();
+  else{const it=t.closest('.item');if(it&&t.dataset.f){const o=draft[it.dataset.key][+it.dataset.i];o[t.dataset.f]=t.type==='checkbox'?t.checked:t.hasAttribute('data-lines')?t.value.split('\n').map(x=>x.trim()).filter(Boolean):t.value}}
+  mark()});
+E.addEventListener('change',e=>{const t=e.target;
+  if(t.type==='radio'){const it=t.closest('.item');draft[it.dataset.key][+it.dataset.i].c=t.value;it.style.setProperty('--c',t.value)}
+  if(t.dataset.sec){const s=new Set(draft.ocultas||[]);t.checked?s.delete(t.dataset.sec):s.add(t.dataset.sec);draft.ocultas=[...s]}
+  if(t.type==='checkbox'&&t.dataset.f){const it=t.closest('.item');draft[it.dataset.key][+it.dataset.i][t.dataset.f]=t.checked}
+  mark()});
+E.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.add){draft[b.dataset.add].push(clone(BLANK[b.dataset.add]));delete draft[b.dataset.add].at(-1)._n;renderEdit();return}
+  if(b.dataset.act){const it=b.closest('.item'),arr=draft[it.dataset.key],i=+it.dataset.i;if(b.dataset.act==='del'){if(!confirm('¿Quitar este elemento?'))return;arr.splice(i,1)}if(b.dataset.act==='up')[arr[i-1],arr[i]]=[arr[i],arr[i-1]];if(b.dataset.act==='down')[arr[i+1],arr[i]]=[arr[i],arr[i+1]];renderEdit();return}
+  if(b.dataset.reset){delete draft.textos[b.dataset.reset];renderEdit();return}
+  if(b.dataset.ai){const k=b.dataset.ai,ta=E.querySelector(`[data-tk="${CSS.escape(k)}"]`),t=TEXTS.find(x=>x.k===k);b.disabled=true;b.textContent='Pensando…';
+    try{const r=await askOnce(`Mejora este texto de mi portafolio web (sección ${t.vname}). Mantén el mismo largo aproximado y el tono cercano venezolano profesional. Devuélveme SOLO el texto nuevo, sin comillas ni explicación.\n\nTexto: ${ta.value}`);ta.value=r.trim().replace(/^["“]|["”]$/g,'');ta.dispatchEvent(new Event('input',{bubbles:true}));ta.closest('.tx').classList.add('changed')}catch(err){alert(aiErr(err))}
+    b.disabled=false;b.textContent='Mejorar con IA'}
+});
+$('#discard').addEventListener('click',()=>{draft=clone(full(saved));renderEdit()});
+$('#save').addEventListener('click',async()=>{const b=$('#save');b.disabled=true;$('#saveMsg').textContent='Publicando…';
+  const out=stripDef(draft);
+  try{await setDoc(doc(db,'sitio','contenido'),Object.assign(out,{actualizado:serverTimestamp()}));delete out.actualizado;saved=clone(out);$('#saveMsg').textContent='Publicado. Tus visitantes verán los cambios en unos minutos.';setTimeout(()=>{mark();$('#saveMsg').textContent='Tienes cambios sin publicar'},2600)}
+  catch(e){$('#saveMsg').textContent='No se pudo publicar: '+(e.code||e.message)}
+  b.disabled=false});
+addEventListener('beforeunload',e=>{if(DEF&&dirty()){e.preventDefault();e.returnValue=''}});
+
+/* ===== IA (Gemini mediante Firebase AI Logic) ===== */
+let model=null,chat=null,AIm=null;
+const aiModelName=()=>{try{return localStorage.getItem('aiModel')||window.AI_MODEL||'gemini-4-hydrogen'}catch{return window.AI_MODEL||'gemini-4-hydrogen'}};
+$('#aiModel').value=aiModelName();
+$('#aiModelSave').addEventListener('click',()=>{try{localStorage.setItem('aiModel',$('#aiModel').value.trim())}catch{}model=null;chat=null;alert('Modelo guardado.')});
+function context(){const s=DEF?stats():null;const d=DEF?stripDef(draft):{};
+  return `Eres el asistente de marketing y contenido de Salvador, diseñador gráfico, editor de video (CapCut) y desarrollador de sistemas web en Maracay, Venezuela. Su estilo: reels sin silencios, subtítulos palabra por palabra, motion graphics sutiles, humor venezolano, guiones de unos 50 segundos. Vende edición de video y sistemas (tiendas online, menús digitales con pedidos, control de pagos, automatizaciones). Quiere especializarse en marketing + IA.
+Responde en español venezolano natural y profesional, directo y práctico. Nunca inventes precios, cifras de resultados ni testimonios.
+Contenido actual de su web (JSON): ${JSON.stringify({planes:d.planes,trabajos:(d.trabajos||[]).map(t=>t.t+' - '+t.d),sistemas:(d.sistemas||[]).map(x=>x.t+': '+x.desc),contacto:d.contacto}).slice(0,6000)}
+${s?`Estadísticas de los últimos ${days} días: ${s.visitas} visitas, ${s.vistas} secciones vistas, ${s.cot} cotizaciones, ${s.msg} mensajes. Secciones: ${s.secciones.map(x=>x.join(': ')).join(', ')}. Trabajos tocados: ${s.trabajos.slice(0,6).map(x=>x.join(': ')).join(', ')}. Origen: ${s.ref.map(x=>x.join(': ')).join(', ')}. Dispositivos: ${s.dev.map(x=>x.join(': ')).join(', ')}. Botones: ${s.clicks.slice(0,6).map(x=>x.join(': ')).join(', ')}.`:''}`}
+async function getModel(){
+  if(model)return model;
+  AIm=AIm||await import(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
+  const ai=AIm.getAI(app,{backend:new AIm.GoogleAIBackend()});
+  model=AIm.getGenerativeModel(ai,{model:aiModelName(),systemInstruction:context()});return model;
+}
+async function askOnce(p){const m=await getModel();const r=await m.generateContent(p);return r.response.text()}
+function aiErr(err){const s=String(err?.message||err);if(/api.*not.*enabled|has not been used|PERMISSION_DENIED|403/i.test(s))return 'La IA todavía no está activada en tu proyecto de Firebase (AI Logic). Hay que activarla una vez desde la consola.';if(/not found|404|model/i.test(s))return 'El modelo de IA configurado no existe. Cambia el nombre del modelo en Ajustes.';if(/quota|429|RESOURCE_EXHAUSTED/i.test(s))return 'Se alcanzó el límite gratis de la IA por ahora. Intenta de nuevo en un rato.';return 'La IA no respondió: '+s.slice(0,160)}
+function addMsg(who,text,err){const d=document.createElement('div');d.className='m '+who+(err?' err':'');d.textContent=text;if(who==='a'&&!err){const b=document.createElement('button');b.className='btn sm cp';b.type='button';b.textContent='Copiar';b.onclick=async()=>{try{await navigator.clipboard.writeText(text);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}};d.append(b)}$('#msgs').append(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d}
+function initAI(){
+  const Q=['Dame 5 ideas de reels para Romana Pizza esta semana','Escribe un guion de 50 segundos con humor venezolano para vender un menú digital','¿Qué dicen mis estadísticas y qué debería mejorar?','Escribe el texto de un post para promocionar mis planes de edición','Ideas de contenido para conseguir clientes de sistemas en Maracay'];
+  $('#quick').innerHTML=Q.map(q=>`<button class="btn sm" type="button">${esc(q)}</button>`).join('');
+  $('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#askIn').value=b.textContent;$('#askForm').requestSubmit()}});
+  addMsg('a','Hola, Salvador. ¿En qué te ayudo hoy? Puedo escribir guiones, ideas de reels, textos para tu web o respuestas para tus clientes.');
+}
+$('#aiReset').addEventListener('click',()=>{chat=null;model=null;$('#msgs').innerHTML='';addMsg('a','Listo, empezamos de nuevo.')});
+$('#askIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#askForm').requestSubmit()}});
+$('#askForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('#askIn').value.trim();if(!q)return;$('#askIn').value='';addMsg('u',q);const w=addMsg('a','Pensando…');$('#askBtn').disabled=true;
+  try{const m=await getModel();chat=chat||m.startChat();const r=await chat.sendMessage(q);w.remove();addMsg('a',r.response.text())}catch(err){w.remove();addMsg('a',aiErr(err),true);chat=null}
+  $('#askBtn').disabled=false});
+$('#aiStats').addEventListener('click',async()=>{const o=$('#aiStatsOut');o.hidden=false;o.textContent='Analizando…';try{o.textContent=await askOnce(`Analiza mis estadísticas de los últimos ${days} días en 5 puntos cortos: qué está funcionando, qué no, y 3 acciones concretas para conseguir más cotizaciones esta semana.`)}catch(err){o.textContent=aiErr(err)}});
+
+/* ===== Ajustes ===== */
+$('#noTrack').addEventListener('change',e=>{try{e.target.checked?localStorage.setItem('noTrack','1'):localStorage.removeItem('noTrack')}catch{}});
+$('#purge').addEventListener('click',async()=>{if(!confirm('¿Borrar las visitas de hace más de 90 días?'))return;$('#purgeMsg').textContent='Borrando…';
+  try{const old=await getDocs(query(collection(db,'eventos'),where('ts','<',Timestamp.fromDate(new Date(Date.now()-90*864e5))),limit(450)));const b=writeBatch(db);old.docs.forEach(d=>b.delete(d.ref));await b.commit();$('#purgeMsg').textContent=`Listo: ${old.size} registros borrados.`}catch(e){$('#purgeMsg').textContent='No se pudo borrar.'}});
+$('#exp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(stripDef(draft),null,1));$('#expMsg').textContent='Contenido copiado. Pégalo en una nota para guardarlo.'}catch{$('#impTxt').hidden=false;$('#impTxt').value=JSON.stringify(stripDef(draft));$('#expMsg').textContent='Copia el texto de abajo.'}});
+$('#imp').addEventListener('click',()=>{const t=$('#impTxt');if(t.hidden){t.hidden=false;t.value='';t.focus();$('#expMsg').textContent='Pega el contenido y vuelve a tocar Restaurar.';return}try{const o=JSON.parse(t.value);draft=full(o);openTab('editar');renderEdit();$('#expMsg').textContent='Restaurado. Revisa y toca Guardar y publicar.'}catch{$('#expMsg').textContent='Ese texto no es válido.'}});
+</script>
+</body>
+</html>
