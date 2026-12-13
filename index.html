@@ -143,7 +143,7 @@ section{padding:100px 0}
 .c3{position:absolute;inset:0;border:2px solid #000;background:#000;overflow:hidden;cursor:pointer;text-decoration:none;color:#fff;will-change:transform}
 .c3 .sw{position:absolute;inset:0}
 .c3 .sw::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 8px,#fff3 8px 11px,#0000 11px 14px,#0003 14px 16px);animation:drift 6s linear infinite}
-.c3 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.c3 video,.c3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .c3 .tx{position:absolute;left:8%;right:8%;top:44%;translate:0 -50%;text-align:center;font-weight:900;font-stretch:125%;font-size:calc(var(--cw)*.1);line-height:1.1;text-shadow:0 2px 0 #000}
 .c3 .lb{position:absolute;left:0;right:0;bottom:0;padding:calc(var(--cw)*.04) calc(var(--cw)*.05);background:#fff;color:#000;border-top:2px solid #000;font-size:max(10px,calc(var(--cw)*.06));line-height:1.2}
 .c3 .lb b{display:block;font-size:max(11px,calc(var(--cw)*.07));font-stretch:112%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -724,7 +724,7 @@ new ResizeObserver(()=>{if(Math.abs(cv.clientWidth-W)>1)layout()}).observe(cv);
 /* ===== Carrusel 3D de trabajos ===== */
 const WORKS=REELS;
 const ring=$('#ring3'),stage=$('#stage3');
-ring.innerHTML=WORKS.map(w=>`<a class="c3" href="#reels" aria-label="${esc(w.t)}: ${esc(w.d)}">${w.video?`<video src="${esc(w.video)}" muted loop playsinline autoplay></video>`:`<div class="sw" style="background:${w.c}"></div><div class="tx">${esc(w.w)}</div>`}<div class="lb"><b>${esc(w.t)}</b>${esc(w.d)}</div><span class="shade"></span></a>`).join('');
+ring.innerHTML=WORKS.map(w=>`<a class="c3" href="#reels" aria-label="${esc(w.t)}: ${esc(w.d)}">${w.video?`<video src="${esc(w.video)}#t=0.1" muted loop playsinline preload="metadata"></video>`:w.img?`<img src="${esc(w.img)}" alt="" loading="lazy" decoding="async">`:`<div class="sw" style="background:${w.c}"></div><div class="tx">${esc(w.w)}</div>`}<div class="lb"><b>${esc(w.t)}</b>${esc(w.d)}</div><span class="shade"></span></a>`).join('');
 const cards3=$$('.c3');let ry=0,vry=.16,d3=null,moved=0,cw3=0,R3=0,front=-1,ft=null,tt=0;
 function ringLayout(){const W=stage.clientWidth,H=stage.clientHeight;if(!W)return;cw3=Math.round(Math.min(H*.5*9/16,210));ring.style.setProperty('--cw',cw3+'px');R3=Math.max(cw3*1.6,Math.min(W*.4,cw3*3.2))}
 function playFront(i){clearInterval(ft);cards3.forEach((c,j)=>{const tx=c.querySelector('.tx');if(tx)tx.textContent=WORKS[j].w});const tx=cards3[i].querySelector('.tx');if(!tx||reduce)return;const w=WORKS[i],ws=w.w.split(' ');let k=0;tx.textContent='';ft=setInterval(()=>{if(k>=ws.length){k=0;tx.textContent='';return}const e=document.createElement('i');e.textContent=ws[k];if(ws[k]===w.k)e.className='k';tx.append(e);k++},340)}
@@ -736,7 +736,7 @@ function ringStep(){
     const fy=reduce?0:Math.sin(tt*.9+i*1.7)*cw3*.1;const tz=reduce?0:Math.sin(tt*.6+i)*3;
     c.style.transform=`translate3d(${(Math.sin(rad)*R3).toFixed(1)}px,${(fy+(i%2?cw3*.14:-cw3*.1)).toFixed(1)}px,${(f*R3-R3*.35).toFixed(1)}px) rotateY(${(-Math.sin(rad)*18).toFixed(1)}deg) rotateZ(${tz}deg)`;
     c.style.setProperty('--sh',((1-f)/2*.75).toFixed(3));c.style.zIndex=Math.round(f*100)+100});
-  if(bi!==front){front=bi;playFront(bi)}
+  if(bi!==front){front=bi;playFront(bi);cards3.forEach((c,j)=>{const v=c.querySelector('video');if(!v)return;if(j===bi&&!reduce)v.play().catch(()=>{});else v.pause()})}
 }
 stage.addEventListener('pointerdown',e=>{d3={x:e.clientX,r:ry,lx:e.clientX};moved=0});
 addEventListener('pointermove',e=>{if(!d3)return;const dx=e.clientX-d3.x;moved=Math.max(moved,Math.abs(dx));ry=d3.r+dx*.35;vry=(e.clientX-d3.lx)*.35;d3.lx=e.clientX});
@@ -786,11 +786,11 @@ function loop(){
 /* ===== Reels ===== */
 const cats=['Todos',...new Set(REELS.map(r=>r.cat))];
 $('#filters').innerHTML=cats.map((c,i)=>`<label class="chip"><input type="radio" name="fl" value="${esc(c)}"${i?'':' checked'}><span>${esc(c)}</span></label>`).join('');
-$('#reelGrid').innerHTML=REELS.map(r=>`<article class="reel" tabindex="0" data-cat="${esc(r.cat)}" aria-label="Reel de ${esc(r.t)}">${r.video?`<video src="${esc(r.video)}" muted loop playsinline preload="metadata"></video>`:`<div class="sw" style="background:${r.c}"></div><div class="tx"></div>`}<div class="lb"><b>${esc(r.t)}</b><small>${esc(r.d)}</small></div><div class="slats" style="--c:${r.c}">${'<i></i>'.repeat(8)}</div></article>`).join('');
+$('#reelGrid').innerHTML=REELS.map(r=>`<article class="reel" tabindex="0" data-cat="${esc(r.cat)}" aria-label="Reel de ${esc(r.t)}">${r.img&&!r.video?`<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:''}${r.video?`<video src="${esc(r.video)}#t=0.1" muted loop playsinline preload="metadata"></video>`:r.img?'':`<div class="sw" style="background:${r.c}"></div><div class="tx"></div>`}<div class="lb"><b>${esc(r.t)}</b><small>${esc(r.d)}</small></div><div class="slats" style="--c:${r.c}">${'<i></i>'.repeat(8)}</div></article>`).join('');
 $$('.reel').forEach((el,ri)=>{
   const r=REELS[ri],tx=el.querySelector('.tx'),v=el.querySelector('video');let tm=null;
   const still=()=>{if(tx)tx.textContent=r.w};
-  const play=()=>{if(v){v.play().catch(()=>{});return}if(reduce){still();return}const ws=r.w.split(' ');let k=0;clearInterval(tm);tx.textContent='';tm=setInterval(()=>{if(k>=ws.length){k=0;tx.textContent='';return}const i=document.createElement('i');i.textContent=ws[k];if(ws[k]===r.k)i.className='k';tx.append(i);k++},360)};
+  const play=()=>{if(v){v.play().catch(()=>{});return}if(!tx)return;if(reduce){still();return}const ws=r.w.split(' ');let k=0;clearInterval(tm);tx.textContent='';tm=setInterval(()=>{if(k>=ws.length){k=0;tx.textContent='';return}const i=document.createElement('i');i.textContent=ws[k];if(ws[k]===r.k)i.className='k';tx.append(i);k++},360)};
   const stop=()=>{clearInterval(tm);tm=null;if(v)v.pause();still()};
   still();
   el.addEventListener('mouseenter',play);el.addEventListener('focus',play);el.addEventListener('mouseleave',stop);el.addEventListener('blur',stop);
