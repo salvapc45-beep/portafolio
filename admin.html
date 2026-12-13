@@ -467,7 +467,7 @@ Contenido actual de su web (JSON): ${JSON.stringify({planes:d.planes,trabajos:(d
 ${s?`Estadísticas de los últimos ${days} días: ${s.visitas} visitas, ${s.vistas} secciones vistas, ${s.cot} cotizaciones, ${s.msg} mensajes. Secciones: ${s.secciones.map(x=>x.join(': ')).join(', ')}. Trabajos tocados: ${s.trabajos.slice(0,6).map(x=>x.join(': ')).join(', ')}. Origen: ${s.ref.map(x=>x.join(': ')).join(', ')}. Dispositivos: ${s.dev.map(x=>x.join(': ')).join(', ')}. Botones: ${s.clicks.slice(0,6).map(x=>x.join(': ')).join(', ')}.`:''}`}
 async function getModel(){
   if(model)return model;
-  if(!window._ac&&window.RECAPTCHA_SITE){const AC=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`);window._ac=AC.initializeAppCheck(app,{provider:new AC.ReCaptchaV3Provider(RECAPTCHA_SITE),isTokenAutoRefreshEnabled:true})}
+  if(!window._ac&&window.RECAPTCHA_SITE){const AC=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`);window._ac=AC.initializeAppCheck(app,{provider:new AC.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE),isTokenAutoRefreshEnabled:true})}
   AIm=AIm||await import(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
   const ai=AIm.getAI(app,{backend:new AIm.GoogleAIBackend()});
   model=AIm.getGenerativeModel(ai,{model:aiModelName(),systemInstruction:context()});return model;
