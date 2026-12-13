@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() { return request.auth != null && request.auth.uid == 'vLmJxVoKodTVjIHWCgyuVxXxj5t2'; }
+    function str(v, max) { return v is string && v.size() <= max; }
+
+    // Contenido de la web: todos lo leen, solo el admin lo cambia
+    match /sitio/{d} {
+      allow read: if true;
+      allow write: if admin();
+    }
+
+    // Visitas e interacciones anónimas
+    match /eventos/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['t','v','sid','ts','d','ref','lang'])
+        && str(request.resource.data.t, 19) && str(request.resource.data.v, 110)
+        && str(request.resource.data.sid, 12) && str(request.resource.data.d, 6)
+        && str(request.resource.data.ref, 60) && str(request.resource.data.lang, 5)
+        && request.resource.data.ts == request.time;
+      allow read, delete: if admin();
+    }
+
+    // Cotizaciones del configurador
+    match /cotizaciones/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['nombre','negocio','tipo','modulos','contacto','estado','sid','ts'])
+        && str(request.resource.data.nombre, 80) && str(request.resource.data.negocio, 80)
+        && str(request.resource.data.tipo, 40) && str(request.resource.data.sid, 12)
+        && request.resource.data.modulos is list && request.resource.data.modulos.size() <= 12
+        && str(request.resource.data.contacto, 80) && request.resource.data.contacto.size() > 0
+        && request.resource.data.estado == 'nuevo' && request.resource.data.ts == request.time;
+      allow read, update, delete: if admin();
+    }
+
+    // Mensajes del formulario de contacto
+    match /mensajes/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['nombre','necesita','mensaje','contacto','estado','sid','ts'])
+        && str(request.resource.data.nombre, 80) && str(request.resource.data.necesita, 30)
+        && str(request.resource.data.mensaje, 1500) && str(request.resource.data.sid, 12)
+        && str(request.resource.data.contacto, 80) && request.resource.data.contacto.size() > 0
+        && request.resource.data.estado == 'nuevo' && request.resource.data.ts == request.time;
+      allow read, update, delete: if admin();
+    }
+  }
+}
